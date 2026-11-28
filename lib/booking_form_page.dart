@@ -101,6 +101,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 validator: validateName,
               ),
               const SizedBox(height: 16),
+              const _HotelBanner(),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
@@ -155,10 +157,17 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 onSelectionChanged: (Set<RoomPreference> next) =>
                     setState(() => _room = next.first),
               ),
-              SwitchListTile(
-                title: const Text('Include breakfast'),
-                value: _breakfast,
-                onChanged: (bool value) => setState(() => _breakfast = value),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                decoration: BoxDecoration(
+                  color: _breakfast ? Colors.teal.shade100 : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SwitchListTile(
+                  title: const Text('Include breakfast'),
+                  value: _breakfast,
+                  onChanged: (bool value) => setState(() => _breakfast = value),
+                ),
               ),
               CheckboxListTile(
                 title: const Text('I accept the hotel policy'),
@@ -177,9 +186,73 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(policyError, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _submit, child: const Text('Reserve')),
+              FilledButton.icon(
+                onPressed: _submit,
+                icon: const Icon(Icons.check_circle),
+                label: const Text('Reserve'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HotelBanner extends StatelessWidget {
+  const _HotelBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOut,
+      builder: (BuildContext context, double value, Widget? child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, (1 - value) * 24),
+            child: child,
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [Colors.teal, Colors.cyan.shade300]),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.hotel, size: 40, color: Colors.white),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sunrise Inn',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Book your stay in a few taps',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

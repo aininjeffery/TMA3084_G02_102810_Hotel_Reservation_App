@@ -1,4 +1,28 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        AppBar,
+        BuildContext,
+        CircularProgressIndicator,
+        Column,
+        CrossAxisAlignment,
+        EdgeInsets,
+        Expanded,
+        FilledButton,
+        InputDecoration,
+        OutlineInputBorder,
+        Padding,
+        Scaffold,
+        SingleChildScrollView,
+        SizedBox,
+        State,
+        StatefulWidget,
+        Text,
+        TextEditingController,
+        TextField,
+        TextStyle,
+        Theme,
+        Widget,
+        debugPrint;
 
 import 'ai_service.dart';
 
@@ -41,8 +65,9 @@ class _AiScreenState extends State<AiScreen> {
       });
     } on AiException catch (e) {
       _fail(e.message);
-    } catch (_) {
-      _fail('Something went wrong.');
+    } catch (e) {
+      debugPrint('AiScreen error: $e');
+      _fail('Something went wrong: $e');
     }
   }
 

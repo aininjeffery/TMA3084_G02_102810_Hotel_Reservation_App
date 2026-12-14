@@ -63,8 +63,9 @@ class _AuthScreenState extends State<AuthScreen> {
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _message = _friendly(e.code));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _message = 'Something went wrong. Try again.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

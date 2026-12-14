@@ -1,11 +1,47 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'booking_form_page.dart';
+import 'auth_gate.dart';
+import 'firebase_ai_service.dart';
+import 'firebase_options.dart';
+import 'home_shell.dart';
+import 'reservation_repository.dart';
 
-void main() => runApp(const HotelApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: AndroidDebugProvider(),
+  );
+
+  final auth = FirebaseAuth.instance;
+  final db = FirebaseFirestore.instance;
+
+  runApp(
+    HotelApp(
+      home: AuthGate(
+        auth: auth,
+        signedInBuilder: (User user) => HomeShell(
+          email: user.email ?? '-',
+          onLogout: auth.signOut,
+          reservations: FirestoreReservationRepository(
+            db,
+            () => auth.currentUser?.uid,
+          ),
+          ai: FirebaseAiService(),
+        ),
+      ),
+    ),
+  );
+}
 
 class HotelApp extends StatelessWidget {
-  const HotelApp({super.key});
+  const HotelApp({super.key, required this.home});
+
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +58,7 @@ class HotelApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
       ),
-      home: const BookingFormPage(),
+      home: home,
     );
   }
 }

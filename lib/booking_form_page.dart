@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'reservation_repository.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({
+    super.key,
+    this.repository = const NoopReservationRepository(),
+  });
+
+  final ReservationRepository repository;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -45,7 +51,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -53,11 +59,36 @@ class _BookingFormPageState extends State<BookingFormPage> {
       _dateError = dateError;
       _policyError = policyError;
     });
-    if (!formIsValid || dateError != null || policyError != null) return;
+    final checkIn = _checkIn;
+    if (!formIsValid ||
+        dateError != null ||
+        policyError != null ||
+        checkIn == null) {
+      return;
+    }
 
     final guest = _nameController.text.trim();
     final checkInText = MaterialLocalizations.of(context)
-        .formatShortDate(_checkIn!);
+        .formatShortDate(checkIn);
+    try {
+      await widget.repository.save(
+        Reservation(
+          guestName: guest,
+          phone: _phoneController.text.trim(),
+          checkIn: checkIn,
+          guests: _guests.round(),
+          room: _room,
+          breakfast: _breakfast,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save the booking. Try again.')),
+      );
+      return;
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
     Navigator.push(
@@ -92,6 +123,8 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const _HotelBanner(),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -100,8 +133,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 ),
                 validator: validateName,
               ),
-              const SizedBox(height: 16),
-              const _HotelBanner(),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _phoneController,
